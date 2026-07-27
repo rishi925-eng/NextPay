@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: nextpay
+    runtime: node
+    buildCommand: npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        value: file:/data/dev.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PORT
+        value: 10000
+    disk:
+      name: nextpay-sqlite-db
+      mountPath: /data
+      sizeGB: 1

@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(uuid())
+  name           String
+  email          String   @unique
+  passwordHash   String
+  transactionPin String?
+  role           String   @default("user")
+  wallet         Wallet?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Wallet {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  balance   Decimal  @default(0.00)
+  version   Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sentTransactions     Transaction[] @relation("FromWallet")
+  receivedTransactions Transaction[] @relation("ToWallet")
+  ledgerEntries        LedgerEntry[]
+}
+
+model Transaction {
+  id             String        @id @default(uuid())
+  fromWalletId   String?
+  toWalletId     String?
+  fromWallet     Wallet?       @relation("FromWallet", fields: [fromWalletId], references: [id])
+  toWallet       Wallet?       @relation("ToWallet", fields: [toWalletId], references: [id])
+  amount         Decimal
+  type           String        // transfer | topup | withdrawal
+  status         String        @default("pending")
+  description    String?
+  idempotencyKey String        @unique
+  createdAt      DateTime      @default(now())
+  ledgerEntries  LedgerEntry[]
+
+  @@index([fromWalletId])
+  @@index([toWalletId])
+  @@index([createdAt])
+  @@index([type])
+  @@index([status])
+}
+
+model LedgerEntry {
+  id            String      @id @default(uuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  walletId      String
+  wallet        Wallet      @relation(fields: [walletId], references: [id])
+  entryType     String      // debit | credit
+  amount        Decimal
+  balanceAfter  Decimal
+  createdAt     DateTime    @default(now())
+
+  @@index([walletId])
+  @@index([transactionId])
+}
+
+model SplitBill {
+  id             String                 @id @default(uuid())
+  creatorId      String
+  title          String
+  totalAmount    Decimal
+  splitCount     Int
+  perPersonAmount Decimal
+  status         String                 @default("pending")
+  createdAt      DateTime               @default(now())
+  participants   SplitBillParticipant[]
+}
+
+model SplitBillParticipant {
+  id          String    @id @default(uuid())
+  splitBillId String
+  splitBill   SplitBill @relation(fields: [splitBillId], references: [id])
+  email       String
+  name        String?
+  status      String    @default("pending")
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([splitBillId])
+  @@index([email])
+}
+
+model ScheduledPayment {
+  id          String   @id @default(uuid())
+  userId      String
+  toEmail     String
+  amount      Decimal
+  description String?
+  frequency   String   // once | daily | weekly | monthly
+  nextRunAt   DateTime
+  lastRunAt   DateTime?
+  isActive      Boolean  @default(true)
+  status        String   @default("active") // active | completed | failed | cancelled
+  failureReason String?
+  totalRuns     Int      @default(0)
+  maxRuns       Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+  @@index([nextRunAt])
+  @@index([isActive])
+}
+
+model Webhook {
+  id        String   @id @default(uuid())
+  userId    String
+  url       String
+  events    String
+  secret    String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model WebhookLog {
+  id         String   @id @default(uuid())
+  webhookId  String
+  event      String
+  payload    String
+  statusCode Int?
+  response   String?
+  success    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([webhookId])
+}

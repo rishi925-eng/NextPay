@@ -1,0 +1,32 @@
+{
+  "name": "nextpay-backend",
+  "version": "1.0.0",
+  "description": "NextPay - Digital Wallet Payment System Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "jest --forceExit --detectOpenHandles",
+    "db:generate": "npx prisma generate",
+    "db:migrate": "npx prisma migrate dev",
+    "db:studio": "npx prisma studio",
+    "db:seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.2.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.6.1",
+    "ioredis": "^5.11.1",
+    "jsonwebtoken": "^9.0.3",
+    "socket.io": "^4.8.3",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "jest": "^30.0.0",
+    "prisma": "^6.2.0",
+    "supertest": "^7.1.0"
+  }
+}
