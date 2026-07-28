@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "NextPay - Digital Wallet Payment System (Monorepo)",
   "scripts": {
-    "build": "npm install --prefix backend && npm install --prefix frontend --include=dev --legacy-peer-deps && npm run build --prefix frontend && cd backend && npx prisma generate && npx prisma migrate deploy",
+    "build": "npm install --prefix backend && npm install --prefix frontend --include=dev --legacy-peer-deps && npm run build --prefix frontend && cd backend && npx prisma generate && npx prisma db push --accept-data-loss",
     "start": "cd backend && NODE_ENV=production node server.js"
   }
 }

@@ -24,20 +24,20 @@ const Navbar = () => {
 
   return (
     <nav className={`landing-nav ${scrolled ? 'scrolled' : ''}`}>
-      <Link to="/" className="hero-card-brand text-decoration-none flex items-center gap-12">
+      <Link to="/" className="hero-card-brand text-decoration-none flex items-center gap-12" style={{textDecoration: 'none'}}>
         <img src="/logo.png" alt="NextPay Logo" style={{ height: '36px', width: 'auto', borderRadius: '6px', objectFit: 'contain' }} />
-        <span style={{color: 'white', fontWeight: 800, fontSize: '1.25rem'}}>NextPay</span>
+        <span style={{color: 'white', fontWeight: 800, fontSize: '1.25rem', textDecoration: 'none'}}>NextPay</span>
       </Link>
 
-      <div className="nav-links flex gap-24 items-center">
+      <div className="nav-links flex gap-24 items-center hide-on-mobile">
         <button className="btn btn-ghost nav-link" onClick={() => scrollTo('features')}>Features</button>
         <button className="btn btn-ghost nav-link" onClick={() => scrollTo('how-it-works')}>How it Works</button>
         <button className="btn btn-ghost nav-link" onClick={() => scrollTo('security')}>Security</button>
       </div>
 
-      <div className="flex items-center gap-16">
-        <Link to="/login" className="btn btn-ghost" style={{color: 'white'}}>Login</Link>
-        <Link to="/signup" className="btn btn-primary">Get Started</Link>
+      <div className="flex items-center gap-16 hide-on-mobile">
+        <Link to="/login" className="btn btn-ghost" style={{color: 'white', textDecoration: 'none'}}>Login</Link>
+        <Link to="/signup" className="btn btn-primary" style={{textDecoration: 'none'}}>Get Started</Link>
       </div>
 
       {/* Mobile Menu Toggle */}
