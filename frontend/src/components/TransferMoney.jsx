@@ -6,6 +6,7 @@ import { transfer, clearError, clearSuccess } from '../redux/walletSlice';
 import api from '../services/api';
 import { generateReceiptPDF } from '../utils/pdfReceipt';
 import SecurityPinModal from './SecurityPinModal';
+import QRScannerModal from './QRScannerModal';
 
 const TransferMoney = () => {
   const dispatch = useDispatch();
@@ -15,6 +16,7 @@ const TransferMoney = () => {
   const [step, setStep] = useState(1);
   const [recipients, setRecipients] = useState([]);
   const [showPinModal, setShowPinModal] = useState(false);
+  const [showScanner, setShowScanner] = useState(false);
   const [pinError, setPinError] = useState('');
   const [lastTx, setLastTx] = useState(null);
 
@@ -117,8 +119,8 @@ const TransferMoney = () => {
             <div className="form-group">
               <label className="form-label flex-between">
                 <span>Recipient Email</span>
-                <span className="text-xs text-primary flex items-center gap-4 cursor-pointer" onClick={() => setFormData({ ...formData, toEmail: 'alice@example.com' })}>
-                  <QrCode size={14} /> Quick Scan / Select
+                <span className="text-xs text-primary flex items-center gap-4 cursor-pointer" onClick={() => setShowScanner(true)}>
+                  <QrCode size={14} /> Scan QR Code
                 </span>
               </label>
               <div className="input-group">
@@ -288,6 +290,16 @@ const TransferMoney = () => {
         onClose={() => setShowPinModal(false)}
         onSuccess={handlePinSuccess}
       />
+
+      {showScanner && (
+        <QRScannerModal
+          onClose={() => setShowScanner(false)}
+          onScan={(email) => {
+            setFormData(prev => ({ ...prev, toEmail: email }));
+            setShowScanner(false);
+          }}
+        />
+      )}
     </div>
   );
 };
