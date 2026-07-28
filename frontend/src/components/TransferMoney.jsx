@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Search, CheckCircle, UserCheck, QrCode, Download, ShieldCheck } from 'lucide-react';
 import { transfer, clearError, clearSuccess } from '../redux/walletSlice';
 import api from '../services/api';
@@ -10,6 +10,7 @@ import QRScannerModal from './QRScannerModal';
 
 const TransferMoney = () => {
   const dispatch = useDispatch();
+  const location = useLocation();
   const { user } = useSelector((state) => state.auth);
   const { transferLoading, error, successMessage, balance } = useSelector((state) => state.wallet);
   
@@ -21,7 +22,7 @@ const TransferMoney = () => {
   const [lastTx, setLastTx] = useState(null);
 
   const [formData, setFormData] = useState({
-    toEmail: '',
+    toEmail: location.state?.prefillEmail || '',
     amount: '',
     description: '',
     pin: ''

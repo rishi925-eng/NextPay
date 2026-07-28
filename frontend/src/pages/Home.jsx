@@ -1,23 +1,26 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { 
   ArrowUpRight, ArrowDownRight, FileText, PlusCircle, Send, 
   ArrowDownCircle, QrCode, Download, TrendingUp, TrendingDown,
-  CalendarClock, Wallet, Activity, Users, Clock, BarChart3
+  CalendarClock, Wallet, Activity, Users, Clock, BarChart3, ScanLine
 } from 'lucide-react';
 import { fetchBalance, fetchTransactions, updateBalance } from '../redux/walletSlice';
 import { getSocket } from '../services/socket';
 import { generateReceiptPDF } from '../utils/pdfReceipt';
 import QRCodeModal from '../components/QRCodeModal';
+import QRScannerModal from '../components/QRScannerModal';
 import { formatCurrency } from '../utils/currency';
 import api from '../services/api';
 
 const Home = () => {
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   const { balance, transactions, loading } = useSelector((state) => state.wallet);
   const [showQRModal, setShowQRModal] = useState(false);
+  const [showScannerModal, setShowScannerModal] = useState(false);
   const [currencyCode, setCurrencyCode] = useState(localStorage.getItem('nextpay_currency') || 'INR');
   const [dashStats, setDashStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
@@ -122,6 +125,9 @@ const Home = () => {
           <Link to="/transfer" className="balance-btn">
             <Send size={20} /> Send Money
           </Link>
+          <button className="balance-btn" onClick={() => setShowScannerModal(true)}>
+            <ScanLine size={20} /> Scan & Pay
+          </button>
           <Link to="/withdraw" className="balance-btn">
             <ArrowDownCircle size={20} /> Withdraw
           </Link>
@@ -347,6 +353,18 @@ const Home = () => {
       {/* QR Code Modal */}
       {showQRModal && (
         <QRCodeModal user={user} onClose={() => setShowQRModal(false)} />
+      )}
+
+      {/* QR Scanner Modal — Scan & Pay */}
+      {showScannerModal && (
+        <QRScannerModal
+          onClose={() => setShowScannerModal(false)}
+          onScan={(email) => {
+            setShowScannerModal(false);
+            // Navigate to transfer page with pre-filled email via state
+            navigate('/transfer', { state: { prefillEmail: email } });
+          }}
+        />
       )}
     </div>
   );
